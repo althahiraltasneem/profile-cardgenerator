@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile Card Generator</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>User Profile Card Generator</h1>
+
+        <form id="profileForm">
+
+            <label>Name</label>
+            <input type="text" id="name" required>
+
+            <label>Bio</label>
+            <textarea id="bio" maxlength="200" required></textarea>
+
+            <label>Image URL</label>
+            <input type="url" id="image_url" placeholder="https://example.com/photo.jpg" required>
+
+            <button type="submit">Generate Profile</button>
+
+        </form>
+
+        <p id="message"></p>
+
+        <div id="profileCard"></div>
+
+    </div>
+
+    <script>
+        const form = document.getElementById("profileForm");
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const bio = document.getElementById("bio").value;
+            const image_url = document.getElementById("image_url").value;
+
+            const message = document.getElementById("message");
+            const card = document.getElementById("profileCard");
+
+            message.textContent = "";
+            card.replaceChildren();
+
+            try {
+
+                const response = await fetch("/profile", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        name: name,
+                        bio: bio,
+                        image_url: image_url
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Invalid input");
+                }
+
+                const profile = document.createElement("div");
+                profile.className = "profile";
+
+                const image = document.createElement("img");
+                image.src = data.image_url;
+                image.alt = "Profile picture";
+                image.referrerPolicy = "no-referrer";
+
+                const heading = document.createElement("h2");
+                heading.textContent = data.name;
+
+                const paragraph = document.createElement("p");
+                paragraph.textContent = data.bio;
+
+                profile.append(image, heading, paragraph);
+                card.appendChild(profile);
+
+                message.textContent = "Profile created successfully!";
+
+            } catch (error) {
+
+                message.textContent = error.message;
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>
